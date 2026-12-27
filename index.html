@@ -28,16 +28,18 @@ button:active,button:focus-visible{background:#ff2e88}
 <div id="r" class="bar pad"><div class="bar" style="position:static"><button id="park" class="sm">Park</button><button data-k=" " class="sm">Brake</button></div><div class="bar" style="position:static"><button data-k="s" aria-label="Reverse">▼</button><button data-k="w" aria-label="Accelerate">▲</button></div></div>
 <div id="end"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script>
 const $=id=>document.getElementById(id),V=THREE.Vector3,R=Math.random,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b0d3a);scene.fog=new THREE.Fog(0x1b0d3a,50,150);
 const camera=new THREE.PerspectiveCamera(65,1,.1,300),ren=new THREE.WebGLRenderer({antialias:true});
-ren.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(ren.domElement);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.15;
+ren.setPixelRatio(Math.min(devicePixelRatio,1.5));document.body.prepend(ren.domElement);ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=.95;
 function size(){ren.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 addEventListener('resize',size);size();
 scene.add(new THREE.HemisphereLight(0xbbaaff,0x332244,.5));
 const sun=new THREE.DirectionalLight(0xffc6e0,.18);sun.position.set(20,40,30);scene.add(sun);
-const key=new THREE.SpotLight(0xfff0e0,1.6,45,1.1,.7,1);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=1;key.shadow.camera.far=40;key.shadow.bias=-.0004;scene.add(key,key.target);
+const key=new THREE.SpotLight(0xfff0e0,.9,45,1.1,.7,1);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=1;key.shadow.camera.far=40;key.shadow.bias=-.0004;scene.add(key,key.target);
 (function(){const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);
  gr.addColorStop(0,'#3a2a7a');gr.addColorStop(.5,'#ff2e88');gr.addColorStop(.52,'#1a0f33');gr.addColorStop(1,'#07040f');g.fillStyle=gr;g.fillRect(0,0,512,256);
  g.fillStyle='#fff';for(let i=0;i<9;i++)g.fillRect(i*57+10,40+(i%3)*20,34,7);g.fillStyle='#19e3ff';g.fillRect(0,118,512,4);
@@ -55,7 +57,7 @@ const boxG=new THREE.BoxGeometry(1,1,1);
 function box(w,h,d,mat,x,y,z,p=scene){const m=new THREE.Mesh(boxG,mat);m.scale.set(w,h,d);m.position.set(x,y,z);p.add(m);return m}
 const gy=z=>z>40?0:z>10?-7*(40-z)/30:z>-40?-7:z>-60?-7-5*(-40-z)/20:-12;
 
-const asphalt=new THREE.MeshStandardMaterial({map:tex('#2b2a36',40,0,[4,16]),roughness:.35,metalness:.2}),concrete=new THREE.MeshStandardMaterial({map:tex('#5d5a70',50,1,[2,1]),roughness:.85,metalness:0}),pink=glow(0xff2e88),cyan=glow(0x19e3ff),white=glow(0xddddee),gold=glow(0xffb000);
+const asphalt=new THREE.MeshStandardMaterial({map:tex('#2b2a36',40,0,[4,16]),roughness:.6,metalness:.1}),concrete=new THREE.MeshStandardMaterial({map:tex('#5d5a70',50,1,[2,1]),roughness:.85,metalness:0}),pink=glow(0xff2e88),cyan=glow(0x19e3ff),white=glow(0xddddee),gold=glow(0xffb000);
 [[110,40,14],[40,10,8],[10,-40,24],[-40,-60,8],[-60,-110,24]].forEach(([a,b,w])=>{
  const dy=gy(a)-gy(b),len=Math.hypot(a-b,dy);
  box(w*2,.4,len,asphalt,0,(gy(a)+gy(b))/2-.2,(a+b)/2).rotation.x=-Math.atan2(dy,a-b);});
@@ -119,7 +121,7 @@ for(const base of[-34,-104])for(const s of[-1,1])bayZ.forEach((o,i)=>{
  if(!target&&(near||R()<.55)){const c=car(colors[R()*colors.length|0]);c.position.set(s*20,y,z);c.rotation.y=-s*Math.PI/2;solid(s*20,z,4.7,2.3)}});
 const beacon=new THREE.Mesh(new THREE.ConeGeometry(.8,1.6,4),gold);beacon.rotation.x=Math.PI;scene.add(beacon);
 
-const me=car(0xffb000);for(const sx of[-1,1]){const hl=new THREE.SpotLight(0xfff2dd,1.8,40,.45,.5,1);hl.position.set(sx*.7,.7,2.1);hl.target.position.set(sx*.7,0,14);me.add(hl,hl.target)}
+const me=car(0xffb000);for(const sx of[-1,1]){const hl=new THREE.SpotLight(0xfff2dd,.8,26,.4,.6,2);hl.position.set(sx*.7,.7,2.1);hl.target.position.set(sx*.7,0,14);me.add(hl,hl.target)}
 let px,pz,h,v,t,hits,started,done,mode=0,contact=new Set(),lastHit=0,orbit=0,drag=null;
 function reset(){px=0;pz=100;h=Math.PI;v=t=hits=0;started=done=false;contact.clear();$('end').style.display='none'}
 reset();
@@ -174,6 +176,25 @@ function collide(){const now=new Set(),fx=Math.sin(h),fz=Math.cos(h);
  if(now.size){if(fresh&&Math.abs(v)>.6&&performance.now()-lastHit>600){hits++;lastHit=performance.now();if(ac)hiss(900,ac.currentTime,.8,.25)}v*=.85}
  contact=now}
 
+
+me.glb=null;let flip=0;
+(function(){try{
+ const fbtn=document.createElement('button');fbtn.textContent='Flip car';fbtn.onclick=()=>{flip^=1;if(me.pivot)me.pivot.rotation.y=flip?0:Math.PI};
+ document.querySelector('#top>.bar').append(fbtn);
+ const dr=new THREE.DRACOLoader();dr.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/draco/gltf/');
+ const ld=new THREE.GLTFLoader();ld.setDRACOLoader(dr);
+ ld.load('https://cdn.jsdelivr.net/gh/mrdoob/three.js@r128/examples/models/gltf/ferrari.glb',g=>{
+  const m=g.scene,box=new THREE.Box3().setFromObject(m),sz=new V();box.getSize(sz);
+  const k=4.6/Math.max(sz.x,sz.z);m.scale.multiplyScalar(k);
+  const b2=new THREE.Box3().setFromObject(m),c=new V();b2.getCenter(c);m.position.set(-c.x,-b2.min.y,-c.z);
+  const pv=new THREE.Group();pv.add(m);pv.rotation.y=Math.PI;me.pivot=pv;
+  const gl=[];
+  m.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.material.envMapIntensity=1.4}
+   if(/^wheel_/i.test(o.name))gl.push(o);
+   if(o.name==='body'&&o.material&&o.material.color)o.material.color.set(0xffb000)});
+  me.children.forEach(o=>{if(o.isMesh||o.isGroup)o.visible=false});
+  me.wheels=[];me.glb=gl;me.add(pv);
+ },undefined,()=>{})}catch(e){}})();
 scene.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true;o.castShadow=true}});
 const camPos=new V(0,6,112);let prev=performance.now();
 function frame(now){const dt=Math.min((now-prev)/1000,.05);prev=now;
@@ -181,7 +202,7 @@ function frame(now){const dt=Math.min((now-prev)/1000,.05);prev=now;
   if(gas)started=true;if(started)t+=dt;
   v+=gas*(gas*v<0?18:9)*dt;v*=1-(keys[' ']?5:gas?.4:1.6)*dt;if(!gas&&Math.abs(v)<.15)v=0;v=clamp(v,-6,16);
   for(let i=0;i<3;i++){h+=steer*clamp(v/5,-1,1)*1.6*dt/3;px+=Math.sin(h)*v*dt/3;pz+=Math.cos(h)*v*dt/3;collide()}
-  me.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x+=v*dt/.46;w.rotation.y=i%2?0:steer*.45})}
+  if(me.glb)me.glb.forEach(w=>{w.rotation.x-=v*dt/.46});me.wheels.forEach((w,i)=>{w.rotation.order='YXZ';w.rotation.x+=v*dt/.46;w.rotation.y=i%2?0:steer*.45})}
  const fx=Math.sin(h),fz=Math.cos(h),y=gy(pz);
  me.position.set(px,y,pz);me.rotation.set(-Math.atan2(gy(pz+fz*1.5)-gy(pz-fz*1.5),3),h,0);
  key.position.set(px+3,y+5.2,pz-3);key.target.position.set(px,y,pz);beacon.position.set(bay.x,-8.5+Math.sin(now/300)*.3,bay.z);beacon.rotation.y=now/600;
